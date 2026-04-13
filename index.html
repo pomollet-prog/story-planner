@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Story Planner — Instagram</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="app">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none"><rect x="2" y="2" width="20" height="20" rx="6" stroke="url(#g1)" stroke-width="1.8"/><circle cx="12" cy="12" r="4" stroke="url(#g1)" stroke-width="1.8"/><circle cx="17.2" cy="6.8" r="1.3" fill="url(#g1)"/><defs><linearGradient id="g1" x1="2" y1="22" x2="22" y2="2" gradientUnits="userSpaceOnUse"><stop stop-color="#f09433"/><stop offset=".25" stop-color="#e6683c"/><stop offset=".5" stop-color="#dc2743"/><stop offset=".75" stop-color="#cc2366"/><stop offset="1" stop-color="#bc1888"/></linearGradient></defs></svg>
+      <span class="logo-text">Story<strong>Plan</strong></span>
+    </div>
+
+    <nav class="sidebar-nav">
+      <a class="nav-item active" data-panel="add" onclick="switchPanel('add',this)">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v8M8 12h8"/></svg>
+        Nouvelle story
+      </a>
+      <a class="nav-item" data-panel="dashboard" onclick="switchPanel('dashboard',this)">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        Dashboard
+      </a>
+      <a class="nav-item" data-panel="settings" onclick="switchPanel('settings',this)">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.22 4.22l2.12 2.12M17.66 17.66l2.12 2.12M2 12h3M19 12h3M4.22 19.78l2.12-2.12M17.66 6.34l2.12-2.12"/></svg>
+        Paramètres
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <button class="btn-notif" id="notif-btn" onclick="requestNotif()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        Activer les notifications
+      </button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <!-- ADD PANEL -->
+    <div class="panel active" id="panel-add">
+      <header class="page-header">
+        <div>
+          <h1>Nouvelle story</h1>
+          <p class="subtitle">Prépare et programme ta prochaine publication</p>
+        </div>
+      </header>
+
+      <div class="form-grid">
+
+        <!-- Upload -->
+        <div class="form-col">
+          <div class="upload-area" id="upload-area">
+            <input type="file" id="file-input" accept="image/*,video/*" onchange="handleFile(this)">
+            <div class="upload-placeholder" id="upload-placeholder">
+              <div class="upload-icon">
+                <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              </div>
+              <p class="upload-title">Glisse ton image ici</p>
+              <p class="upload-sub">ou clique pour parcourir — JPG, PNG, MP4</p>
+            </div>
+            <div class="preview-wrap" id="preview-wrap" style="display:none">
+              <img id="preview-img" src="" alt="Preview">
+              <button class="preview-remove" onclick="removeImage(event)">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 6L6 18M6 6l12 12"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Story preview phone -->
+          <div class="phone-preview">
+            <div class="phone-frame">
+              <div class="phone-story" id="phone-story">
+                <div class="phone-story-bg" id="phone-bg"></div>
+                <div class="phone-story-bar">
+                  <div class="story-bar-fill"></div>
+                </div>
+                <div class="phone-story-caption" id="phone-caption">Ton texte apparaît ici...</div>
+              </div>
+            </div>
+            <p class="phone-label">Aperçu story</p>
+          </div>
+        </div>
+
+        <!-- Form fields -->
+        <div class="form-col">
+          <div class="field">
+            <label>Légende / Texte</label>
+            <textarea id="caption" placeholder="Texte, hashtags, emojis..." maxlength="2200" oninput="updateCaption()"></textarea>
+            <div class="field-meta"><span id="char-count">0</span> / 2200</div>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label>Date de publication</label>
+              <input type="date" id="schedule-date">
+            </div>
+            <div class="field">
+              <label>Heure</label>
+              <input type="time" id="schedule-time" value="09:00">
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Rappel avant la publication</label>
+            <select id="remind-before">
+              <option value="0">Au moment exact</option>
+              <option value="5">5 minutes avant</option>
+              <option value="15" selected>15 minutes avant</option>
+              <option value="30">30 minutes avant</option>
+              <option value="60">1 heure avant</option>
+              <option value="1440">1 jour avant</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label>Tags / Catégorie</label>
+            <input type="text" id="tags" placeholder="ex: promotion, lifestyle, produit">
+          </div>
+
+          <div class="field">
+            <label>Note interne</label>
+            <input type="text" id="note" placeholder="Rappel personnel, lien source...">
+          </div>
+
+          <div class="form-actions">
+            <button class="btn-secondary" onclick="resetForm()">Annuler</button>
+            <button class="btn-primary" onclick="saveStory()">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+              Programmer
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- DASHBOARD PANEL -->
+    <div class="panel" id="panel-dashboard">
+      <header class="page-header">
+        <div>
+          <h1>Dashboard</h1>
+          <p class="subtitle">Toutes tes stories programmées</p>
+        </div>
+        <div class="header-actions">
+          <select id="filter-status" onchange="renderDashboard()">
+            <option value="all">Toutes</option>
+            <option value="scheduled">Programmées</option>
+            <option value="soon">Dans 24h</option>
+            <option value="past">Passées</option>
+          </select>
+        </div>
+      </header>
+
+      <div class="stats-row">
+        <div class="stat-card">
+          <span class="stat-num" id="stat-total">0</span>
+          <span class="stat-lbl">Total</span>
+        </div>
+        <div class="stat-card accent-green">
+          <span class="stat-num" id="stat-upcoming">0</span>
+          <span class="stat-lbl">À venir</span>
+        </div>
+        <div class="stat-card accent-amber">
+          <span class="stat-num" id="stat-soon">0</span>
+          <span class="stat-lbl">Dans les 24h</span>
+        </div>
+        <div class="stat-card accent-muted">
+          <span class="stat-num" id="stat-past">0</span>
+          <span class="stat-lbl">Passées</span>
+        </div>
+      </div>
+
+      <div id="story-list"></div>
+    </div>
+
+    <!-- SETTINGS PANEL -->
+    <div class="panel" id="panel-settings">
+      <header class="page-header">
+        <div>
+          <h1>Paramètres</h1>
+          <p class="subtitle">Notifications et configuration</p>
+        </div>
+      </header>
+
+      <div class="settings-grid">
+
+        <section class="settings-section">
+          <h2>Notifications</h2>
+          <div class="setting-row">
+            <div class="setting-info">
+              <p>Notifications navigateur</p>
+              <small>Rappel au bon moment dans votre navigateur</small>
+            </div>
+            <label class="toggle">
+              <input type="checkbox" id="toggle-browser" checked>
+              <span class="toggle-track"></span>
+            </label>
+          </div>
+          <div class="setting-row">
+            <div class="setting-info">
+              <p>Rappels email</p>
+              <small>Via EmailJS — configuration ci-dessous requise</small>
+            </div>
+            <label class="toggle">
+              <input type="checkbox" id="toggle-email">
+              <span class="toggle-track"></span>
+            </label>
+          </div>
+        </section>
+
+        <section class="settings-section">
+          <h2>Configuration EmailJS</h2>
+          <div class="emailjs-steps">
+            <div class="step"><span class="step-num">1</span> Crée un compte gratuit sur <a href="https://emailjs.com" target="_blank">emailjs.com</a></div>
+            <div class="step"><span class="step-num">2</span> Ajoute un service email (Gmail, Outlook…)</div>
+            <div class="step"><span class="step-num">3</span> Crée un template avec <code>{{story_date}}</code>, <code>{{story_caption}}</code>, <code>{{to_email}}</code></div>
+            <div class="step"><span class="step-num">4</span> Colle tes identifiants ci-dessous</div>
+          </div>
+          <div class="field"><label>Service ID</label><input type="text" id="ej-service" placeholder="service_xxxxxxx"></div>
+          <div class="field"><label>Template ID</label><input type="text" id="ej-template" placeholder="template_xxxxxxx"></div>
+          <div class="field"><label>Public Key</label><input type="text" id="ej-pubkey" placeholder="xxxxxxxxxxxxxxx"></div>
+          <div class="field"><label>Ton adresse email</label><input type="email" id="ej-email" placeholder="toi@email.com"></div>
+          <div class="form-actions">
+            <button class="btn-secondary" onclick="testEmail()">Tester</button>
+            <button class="btn-primary" onclick="saveEmailJS()">Sauvegarder</button>
+          </div>
+        </section>
+
+        <section class="settings-section">
+          <h2>Données</h2>
+          <div class="setting-row">
+            <div class="setting-info">
+              <p>Exporter les stories</p>
+              <small>Sauvegarde JSON téléchargeable</small>
+            </div>
+            <button class="btn-secondary" onclick="exportData()">Exporter</button>
+          </div>
+          <div class="setting-row">
+            <div class="setting-info">
+              <p style="color:#dc2743">Effacer toutes les stories</p>
+              <small>Action irréversible</small>
+            </div>
+            <button class="btn-danger" onclick="clearAll()">Effacer tout</button>
+          </div>
+        </section>
+
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- DETAIL MODAL -->
+<div class="modal-overlay" id="modal-overlay" onclick="closeModal(event)">
+  <div class="modal" id="modal-box"></div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
